@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>আমার দিন - স্মার্ট ডেইলি ম্যানেজার</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sidebar-bg: #0f172a;
+      --sidebar-hover: #1e293b;
+      --sidebar-text: #e2e8f0;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Hind Siliguri', sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at top right, rgba(99, 102, 241, 0.09), transparent 36%),
+        radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.09), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 265px;
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      min-height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      z-index: 120;
+      transition: transform 0.25s ease;
+    }
+
+    .brand {
+      padding: 8px 10px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .brand h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 11px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(14, 165, 233, 0.2);
+      color: #7dd3fc;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .side-link {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--sidebar-text);
+      padding: 10px 12px;
+      border-radius: 13px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      transition: 0.2s;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+    }
+
+    .side-link:hover { background: var(--sidebar-hover); }
+    .side-link.active {
+      background: linear-gradient(90deg, #0ea5e9, #10b981);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(14, 165, 233, 0.28);
+    }
+
+    .icon-box {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .ic-blue   { background: #e0f2fe; color: #0284c7; }
+    .ic-purple { background: #f3e8ff; color: #9333ea; }
+    .ic-rose   { background: #ffe4e6; color: #e11d48; }
+    .ic-green  { background: #dcfce7; color: #16a34a; }
+    .ic-amber  { background: #fef3c7; color: #d97706; }
+    .ic-indigo { background: #e0e7ff; color: #4f46e5; }
+
+    /* Main */
+    .main {
+      margin-left: 265px;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Topbar */
+    .topbar {
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+
+    .topbar-title {
+      font-size: 1.18rem;
+      font-weight: 700;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .content {
+      padding: 22px;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Tab Views */
+    .view-section {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+    .view-section.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.16s;
+      color: #fff;
+    }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary { background: linear-gradient(135deg, #4f46e5, #6366f1); }
+    .btn-purple  { background: linear-gradient(135deg, #7c3aed, #a855f7); }
+    .btn-success { background: linear-gradient(135deg, #059669, #10b981); }
+    .btn-warning { background: linear-gradient(135deg, #d97706, #f59e0b); }
+    .btn-danger  { background: linear-gradient(135deg, #dc2626, #ef4444); }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-white {
+      background: #fff;
+      color: #0f172a;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.09);
+    }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    /* Iconic Hero Banner */
+    .hero-banner {
+      background: linear-gradient(125deg, #312e81 0%, #4f46e5 42%, #0d9488 100%);
+      color: #fff;
+      border-radius: 24px;
+      padding: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 18px 36px rgba(49, 46, 129, 0.24);
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-banner::after {
+      content: '';
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(255,255,255,0.16), transparent 70%);
+      top: -60px;
+      right: -40px;
+      pointer-events: none;
+    }
+
+    .hero-pill {
+      display: inline-block;
+      background: rgba(255,255,255,0.18);
+      backdrop-filter: blur(6px);
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .hero-banner h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .hero-banner p {
+      font-size: 0.96rem;
+      opacity: 0.92;
+      max-width: 560px;
+    }
+
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      z-index: 1;
+    }
+
+    .clock-box {
+      background: rgba(255,255,255,0.16);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.24);
+      padding: 10px 16px;
+      border-radius: 14px;
+      text-align: right;
+      min-width: 190px;
+    }
+    .clock-box .time { font-size: 1.35rem; font-weight: 700; line-height: 1.2; }
+    .clock-box .date { font-size: 0.85rem; opacity: 0.95; }
+
+    .quick-action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    /* 2x2 Iconic Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 16px 34px rgba(15, 23, 42, 0.1); }
+
+    .stat-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .si-expense { background: linear-gradient(135deg, #e11d48, #fb7185); }
+    .si-market  { background: linear-gradient(135deg, #7c3aed, #ec4899); }
+    .si-pabo    { background: linear-gradient(135deg, #059669, #10b981); }
+    .si-task    { background: linear-gradient(135deg, #2563eb, #06b6d4); }
+
+    .stat-label { font-size: 0.92rem; color: var(--muted); font-weight: 600; }
+    .stat-value { font-size: 1.7rem; font-weight: 700; color: var(--text); line-height: 1.25; }
+    .stat-sub   { font-size: 0.84rem; color: var(--muted); }
+
+    /* Home Two-Column Preview Grid */
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    /* Section Card */
+    .section-card {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      margin-bottom: 20px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .section-header h2 {
+      font-size: 1.22rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.94rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: #6366f1;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .summary-pill {
+      margin-left: auto;
+      font-weight: 700;
+      color: #1e293b;
+      font-size: 0.92rem;
+    }
+
+    /* Item List */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .item-row.completed {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+
+    .item-row.completed .item-title {
+      text-decoration: line-through;
+      color: #64748b;
+    }
+
+    .item-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .item-left input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      margin-top: 3px;
+      cursor: pointer;
+      accent-color: #10b981;
+    }
+
+    .item-title { font-weight: 700; font-size: 1rem; }
+
+    .item-meta {
+      font-size: 0.83rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge-red    { background: #fee2e2; color: #b91c1c; }
+    .badge-green  { background: #dcfce7; color: #15803d; }
+    .badge-amber  { background: #fef3c7; color: #b45309; }
+    .badge-blue   { background: #e0e7ff; color: #3730a3; }
+    .badge-gray   { background: #f1f5f9; color: #475569; }
+
+    .item-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .amount { font-weight: 700; font-size: 1.05rem; color: #e11d48; margin-right: 2px; }
+    .amount-teal { color: #0f766e; }
+    .amount-green { color: #15803d; }
+    .amount-amber { color: #b45309; }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px 12px;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      font-size: 0.92rem;
+    }
+
+    /* Profile Card */
+    .profile-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border-left: 6px solid #6366f1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .profile-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .profile-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4f46e5, #ec4899);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      font-weight: 700;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4f46e5, #10b981);
+      transition: width 0.25s ease;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 250;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.24);
+    }
+
+    .modal h3 { font-size: 1.18rem; margin-bottom: 8px; }
+    .modal p { font-size: 0.93rem; color: var(--muted); margin-bottom: 14px; }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 11px;
+      font-size: 0.9rem;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.22);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: 0.22s;
+      z-index: 300;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Mobile Overlay */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 110;
+    }
+    .sidebar-overlay.open { display: block; }
+
+    @media (max-width: 920px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; }
+      .menu-toggle { display: inline-flex; }
+      .stats-grid, .home-grid { grid-template-columns: 1fr; }
+      .hero-right { align-items: flex-start; }
+      .clock-box { text-align: left; }
+      .quick-action-row { justify-content: flex-start; }
+    }
+
+    @media print {
+      .sidebar, .topbar, .btn, form, .filter-bar, .menu-toggle { display: none !important; }
+      .main { margin-left: 0 !important; }
+      .view-section { display: block !important; }
+      .section-card, .stat-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
+
+  <!-- Dark Navy Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <h2>আমার দিন</h2>
+      <span class="brand-badge">স্মার্ট ম্যানেজার • v3.0</span>
+      <p>খরচ, বাজার, পাওনা ও কাজের হিসাব</p>
+    </div>
+    <nav class="side-nav">
+      <button class="side-link active" data-view="home" onclick="switchView('home', this)">
+        <span class="icon-box ic-blue">🏠</span> হোম ও ড্যাশবোর্ড
+      </button>
+      <button class="side-link" data-view="expense" onclick="switchView('expense', this)">
+        <span class="icon-box ic-rose">💸</span> প্রতিদিনের খরচ
+      </button>
+      <button class="side-link" data-view="market" onclick="switchView('market', this)">
+        <span class="icon-box ic-green">🛒</span> বাজারের তালিকা
+      </button>
+      <button class="side-link" data-view="due" onclick="switchView('due', this)">
+        <span class="icon-box ic-amber">📒</span> বাকি ও পাওনা তালিকা
+      </button>
+      <button class="side-link" data-view="task" onclick="switchView('task', this)">
+        <span class="icon-box ic-indigo">✅</span> কাজের তালিকা
+      </button>
+      <button class="side-link" data-view="profile" onclick="switchView('profile', this)">
+        <span class="icon-box ic-purple">👤</span> ব্যক্তিগত প্রোফাইল
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar(true)">☰</button>
+        <div class="topbar-title" id="topbarTitle">🏠 হোম ও ড্যাশবোর্ড</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-outline btn-sm" id="exportBtn">⬇️ ব্যাকআপ</button>
+        <button class="btn btn-outline btn-sm" id="importBtn">⬆️ ইমপোর্ট</button>
+        <input type="file" id="importFile" accept=".json" style="display:none;" />
+        <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ প্রিন্ট</button>
+        <button class="btn btn-danger btn-sm" id="clearAllBtn">🗑️ সব মুছুন</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- 1. HOME / DASHBOARD VIEW -->
+      <section id="view-home" class="view-section active">
+        <div class="hero-banner">
+          <div>
+            <span class="hero-pill">✨ স্মার্ট ডেইলি ও পাওনা ম্যানেজমেন্ট</span>
+            <h1 id="greetingText">স্বাগতম, এম. রেজাউল!</h1>
+            <p>প্রতিদিনের খরচ, দাম-ঐচ্ছিক বাজারের তালিকা, <strong>আমি কার কাছে পাব</strong> সেই হিসাব ও সময় অনুযায়ী কাজের তালিকা—সবকিছু সুন্দর ও অফলাইনে।</p>
+          </div>
+          <div class="hero-right">
+            <div class="clock-box">
+              <div class="time" id="liveTime">--:--:--</div>
+              <div class="date" id="liveDate">লোড হচ্ছে...</div>
+            </div>
+            <div class="quick-action-row">
+              <button class="btn btn-white btn-sm" onclick="switchView('expense')">➕ খরচ</button>
+              <button class="btn btn-white btn-sm" onclick="switchView('market')">🛒 বাজার</button>
+              <button class="btn btn-white btn-sm" onclick="switchView('due')">💰 পাওনা/বাকি</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2x2 Summary Cards -->
+        <div class="stats-grid">
+          <div class="stat-card" onclick="switchView('expense')">
+            <div class="stat-icon si-expense">💸</div>
+            <div>
+              <div class="stat-label">আজকের খরচ</div>
+              <div class="stat-value" id="statTodayExpense">৳ ০</div>
+              <div class="stat-sub" id="statTotalExpense">মোট খরচ: ৳ ০</div>
+            </div>
+          </div>
+          <div class="stat-card" onclick="switchView('market')">
+            <div class="stat-icon si-market">🛒</div>
+            <div>
+              <div class="stat-label">বাজারের মোট হিসাব</div>
+              <div class="stat-value" id="statMarketTotal">৳ ০</div>
+              <div class="stat-sub" id="statMarketSub">কেনা: ৳ ০ | দাম বাকি: ০টি</div>
+            </div>
+          </div>
+          <div class="stat-card" onclick="switchView('due')">
+            <div class="stat-icon si-pabo">🤝</div>
+            <div>
+              <div class="stat-label">আমি যাদের কাছে পাব (পাওনা)</div>
+              <div class="stat-value" id="statPaboTotal">৳ ০</div>
+              <div class="stat-sub" id="statPaboSub">০ জন | আমি দিবো: ৳ ০</div>
+            </div>
+          </div>
+          <div class="stat-card" onclick="switchView('task')">
+            <div class="stat-icon si-task">✅</div>
+            <div>
+              <div class="stat-label">কাজের অগ্রগতি</div>
+              <div class="stat-value" id="statTaskDone">০ / ০</div>
+              <div class="stat-sub" id="statTaskPercent">০% সম্পন্ন হয়েছে</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Home Live Previews -->
+        <div class="home-grid">
+          <div class="section-card">
+            <div class="section-header">
+              <h2>🤝 আমি কার কাছে পাব</h2>
+              <button class="btn btn-outline btn-sm" onclick="switchView('due')">সব দেখুন →</button>
+            </div>
+            <div id="homePaboList" class="item-list"></div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-header">
+              <h2>✅ আসন্ন কাজের তালিকা</h2>
+              <button class="btn btn-outline btn-sm" onclick="switchView('task')">সব দেখুন →</button>
+            </div>
+            <div id="homeTaskList" class="item-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. EXPENSE VIEW -->
+      <section id="view-expense" class="view-section">
+        <div class="section-card">
+          <div class="section-header">
+            <h2>💸 প্রতিদিনের খরচ</h2>
+            <button class="btn btn-danger btn-sm" onclick="confirmClearSection('expenses', 'খরচের সব তথ্য')">🗑️ এই তালিকা মুছুন</button>
+          </div>
+
+          <form id="expenseForm" class="form-grid">
+            <div class="field">
+              <label>তারিখ</label>
+              <input type="date" id="expDate" required />
+            </div>
+            <div class="field">
+              <label>খরচের খাত</label>
+              <select id="expCategory">
+                <option value="খাবার">🍲 খাবার</option>
+                <option value="যাতায়াত">🚌 যাতায়াত</option>
+                <option value="বাজার">🛒 বাজার</option>
+                <option value="পড়াশোনা">📚 পড়াশোনা</option>
+                <option value="বিল/রিচার্জ">📱 বিল/রিচার্জ</option>
+                <option value="অন্যান্য">📦 অন্যান্য</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>বিবরণ / নোট</label>
+              <input type="text" id="expNote" placeholder="যেমন: দুপুরের খাবার" required />
+            </div>
+            <div class="field">
+              <label>পরিমাণ (৳)</label>
+              <input type="number" id="expAmount" min="0" step="any" placeholder="যেমন: ১৫০" required />
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary">➕ খরচ যোগ করুন</button>
+            </div>
+          </form>
+
+          <div class="filter-bar">
+            <label style="font-size:0.85rem;font-weight:600;">তারিখ ফিল্টার:</label>
+            <input type="date" id="expFilterDate" style="max-width:165px;" />
+            <button class="btn btn-outline btn-sm" id="expFilterToday">আজ</button>
+            <button class="btn btn-outline btn-sm" id="expFilterAll">সব দেখুন</button>
+            <div class="summary-pill" id="expFilteredTotal">মোট: ৳ ০</div>
+          </div>
+
+          <div id="expenseList" class="item-list"></div>
+        </div>
+      </section>
+
+      <!-- 3. MARKET VIEW (Optional Price!) -->
+      <section id="view-market" class="view-section">
+        <div class="section-card">
+          <div class="section-header">
+            <h2>🛒 বাজারের তালিকা (দাম ঐচ্ছিক)</h2>
+            <button class="btn btn-danger btn-sm" onclick="confirmClearSection('market', 'বাজারের সম্পূর্ণ তালিকা')">🗑️ এই তালিকা মুছুন</button>
+          </div>
+
+          <form id="marketForm" class="form-grid">
+            <div class="field">
+              <label>পণ্যের নাম</label>
+              <input type="text" id="mktName" placeholder="যেমন: আলু / চাল" required />
+            </div>
+            <div class="field">
+              <label>পরিমাণ</label>
+              <input type="text" id="mktQty" placeholder="যেমন: ২ কেজি" />
+            </div>
+            <div class="field">
+              <label>দাম (৳) <span style="font-weight:400;">(ঐচ্ছিক)</span></label>
+              <input type="number" id="mktPrice" min="0" step="any" placeholder="পরে যোগ করা যাবে" />
+            </div>
+            <div class="field">
+              <label>তারিখ</label>
+              <input type="date" id="mktDate" required />
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <button type="submit" class="btn btn-success">➕ বাজারে যোগ করুন</button>
+            </div>
+          </form>
+
+          <div class="filter-bar">
+            <span class="badge badge-blue" id="mktTotalBadge">মোট বাজেট: ৳ ০</span>
+            <span class="badge badge-green" id="mktBoughtBadge">কেনা হয়েছে: ৳ ০</span>
+            <span class="badge badge-amber" id="mktRemainBadge">কেনা বাকি: ৳ ০</span>
+            <span class="badge badge-gray" id="mktNoPriceBadge">দাম বাকি: ০টি পণ্য</span>
+          </div>
+
+          <div id="marketList" class="item-list"></div>
+        </div>
+      </section>
+
+      <!-- 4. DUE & RECEIVABLE ("আমি কার কাছে পাব") VIEW -->
+      <section id="view-due" class="view-section">
+        <div class="section-card">
+          <div class="section-header">
+            <h2>📒 বাকি ও পাওনা তালিকা (আমি কার কাছে পাব)</h2>
+            <button class="btn btn-danger btn-sm" onclick="confirmClearSection('dues', 'বাকি ও পাওনার সব তালিকা')">🗑️ এই তালিকা মুছুন</button>
+          </div>
+
+          <form id="dueForm" class="form-grid">
+            <div class="field">
+              <label>ব্যক্তির নাম</label>
+              <input type="text" id="duePerson" placeholder="যেমন: রহিম ভাই" required />
+            </div>
+            <div class="field">
+              <label>ধরন</label>
+              <select id="dueType">
+                <option value="given">আমি পাবো (বাকি দিয়েছি)</option>
+                <option value="taken">আমি দিবো (বাকি নিয়েছি)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>টাকার পরিমাণ (৳)</label>
+              <input type="number" id="dueAmount" min="0" step="any" placeholder="যেমন: ৫০০" required />
+            </div>
+            <div class="field">
+              <label>বাকির তারিখ</label>
+              <input type="date" id="dueDate" required />
+            </div>
+            <div class="field">
+              <label>নোট (ঐচ্ছিক)</label>
+              <input type="text" id="dueNote" placeholder="কারণ বা বিবরণ" />
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <button type="submit" class="btn btn-warning">➕ যুক্ত করুন</button>
+            </div>
+          </form>
+
+          <div class="filter-bar">
+            <button class="btn btn-outline btn-sm" onclick="setDueFilter('all')">সব</button>
+            <button class="btn btn-outline btn-sm" onclick="setDueFilter('pabo')">🤝 আমি কার কাছে পাব</button>
+            <button class="btn btn-outline btn-sm" onclick="setDueFilter('dibo')">আমি দিবো</button>
+            <button class="btn btn-outline btn-sm" onclick="setDueFilter('paid')">জমা হয়েছে</button>
+            <div class="summary-pill" id="dueFilteredInfo">মোট এন্ট্রি: ০</div>
+          </div>
+
+          <div id="dueList" class="item-list"></div>
+        </div>
+      </section>
+
+      <!-- 5. TASK VIEW -->
+      <section id="view-task" class="view-section">
+        <div class="section-card">
+          <div class="section-header">
+            <h2>✅ কাজের তালিকা (তারিখ ও সময় অনুযায়ী)</h2>
+            <button class="btn btn-danger btn-sm" onclick="confirmClearSection('tasks', 'কাজের সব তালিকা')">🗑️ এই তালিকা মুছুন</button>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-fill" id="taskProgressBar"></div>
+          </div>
+
+          <form id="taskForm" class="form-grid">
+            <div class="field">
+              <label>কাজের নাম</label>
+              <input type="text" id="taskTitle" placeholder="যেমন: ক্লাস নেওয়া / পড়াশোনা" required />
+            </div>
+            <div class="field">
+              <label>তারিখ</label>
+              <input type="date" id="taskDate" required />
+            </div>
+            <div class="field">
+              <label>সময়</label>
+              <input type="time" id="taskTime" required />
+            </div>
+            <div class="field">
+              <label>গুরুত্ব</label>
+              <select id="taskPriority">
+                <option value="জরুরি">🔴 জরুরি</option>
+                <option value="সাধারণ" selected>🟡 সাধারণ</option>
+                <option value="কম">🟢 কম</option>
+              </select>
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary">➕ কাজ যোগ করুন</button>
+            </div>
+          </form>
+
+          <div id="taskList" class="item-list"></div>
+        </div>
+      </section>
+
+      <!-- 6. PROFILE VIEW -->
+      <section id="view-profile" class="view-section">
+        <div class="profile-card">
+          <div class="profile-info">
+            <div class="profile-avatar" id="profileAvatar">রে</div>
+            <div>
+              <div style="font-size:0.84rem;color:#4f46e5;font-weight:600;" id="profileRole">ব্যক্তিগত ড্যাশবোর্ড প্রোফাইল</div>
+              <div style="font-size:1.35rem;font-weight:700;" id="profileName">এম. রেজাউল</div>
+              <div style="font-size:0.95rem;color:var(--muted);" id="profileBio">নিয়মিত হিসাব, বাজারের তালিকা ও কাজের রুটিন সংরক্ষণের জন্য স্মার্ট অফলাইন ওয়েব অ্যাপ।</div>
+            </div>
+          </div>
+          <button class="btn btn-purple" onclick="openProfileModal()">✏️ তথ্য সম্পাদনা</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Market Price Modal -->
+  <div id="priceModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>💰 পণ্যের দাম যুক্ত / পরিবর্তন করুন</h3>
+      <p id="priceModalDesc">পণ্যের বর্তমান দাম লিখুন:</p>
+      <div class="field">
+        <label>দাম (৳) — ফাঁকা রাখলে "দাম যোগ করা হয়নি" দেখাবে</label>
+        <input type="number" id="editMarketPriceInput" min="0" step="any" placeholder="যেমন: ১২০" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closePriceModal()">বাতিল</button>
+        <button class="btn btn-success" id="saveMarketPriceBtn">সংরক্ষণ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="confirmTitle">নিশ্চিত করুন</h3>
+      <p id="confirmMessage">আপনি কি নিশ্চিত যে এই তথ্যটি ডিলিট করতে চান?</p>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeConfirmModal()">বাতিল</button>
+        <button class="btn btn-danger" id="confirmOkBtn">হ্যাঁ, মুছুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Due Payment Modal -->
+  <div id="payDueModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>💰 জমার তারিখ ও বার যুক্ত করুন</h3>
+      <p id="payDueDesc">বাকি পরিশোধের তারিখ নির্বাচন করুন।</p>
+      <div class="field">
+        <label>জমার তারিখ</label>
+        <input type="date" id="payDueDate" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closePayDueModal()">বাতিল</button>
+        <button class="btn btn-success" id="savePayDueBtn">জমা নিশ্চিত করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="profileModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>✏️ প্রোফাইল তথ্য সম্পাদনা</h3>
+      <div class="field" style="margin-bottom:10px;">
+        <label>নাম</label>
+        <input type="text" id="editProfileName" />
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label>পদবি / পরিচিতি</label>
+        <input type="text" id="editProfileRole" />
+      </div>
+      <div class="field">
+        <label>সংক্ষিপ্ত বিবরণ</label>
+        <input type="text" id="editProfileBio" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeProfileModal()">বাতিল</button>
+        <button class="btn btn-purple" id="saveProfileBtn">সেভ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'amar_din_tabbed_v5';
+    const BN_DAYS = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+    const BN_DIGITS = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+
+    const VIEW_TITLES = {
+      home: '🏠 হোম ও ড্যাশবোর্ড',
+      expense: '💸 প্রতিদিনের খরচ',
+      market: '🛒 বাজারের তালিকা (দাম ঐচ্ছিক)',
+      due: '📒 বাকি ও পাওনা তালিকা',
+      task: '✅ কাজের তালিকা',
+      profile: '👤 ব্যক্তিগত প্রোফাইল'
+    };
+
+    let state = loadState();
+    let expFilter = 'all';
+    let dueFilter = 'all';
+    let pendingConfirmAction = null;
+    let activePayDueId = null;
+    let activeMarketPriceId = null;
+
+    function toBnNum(val) {
+      return String(val).replace(/\d/g, d => BN_DIGITS[d]);
+    }
+    function formatMoney(val) {
+      const n = Number(val || 0);
+      return '৳ ' + toBnNum(Number.isInteger(n) ? n.toString() : n.toFixed(2));
+    }
+    function getTodayISO() {
+      const d = new Date();
+      return new Date(d - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+    }
+    function getBnDay(dateStr) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return BN_DAYS[new Date(y, m - 1, d).getDay()];
+    }
+    function formatBnDate(dateStr) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-');
+      return `${toBnNum(d)}-${toBnNum(m)}-${toBnNum(y)}`;
+    }
+    function formatBnTime(timeStr) {
+      if (!timeStr) return '';
+      let [h, m] = timeStr.split(':').map(Number);
+      const p = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${toBnNum(h)}:${toBnNum(String(m).padStart(2, '0'))} ${p}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          return {
+            profile: p.profile || {
+              name: 'এম. রেজাউল',
+              role: 'ব্যক্তিগত ড্যাশবোর্ড প্রোফাইল',
+              bio: 'নিয়মিত হিসাব, বাজারের তালিকা ও কাজের রুটিন সংরক্ষণের জন্য স্মার্ট অফলাইন ওয়েব অ্যাপ।'
+            },
+            expenses: Array.isArray(p.expenses) ? p.expenses : [],
+            market: Array.isArray(p.market) ? p.market : [],
+            dues: Array.isArray(p.dues) ? p.dues : [],
+            tasks: Array.isArray(p.tasks) ? p.tasks : []
+          };
+        }
+      } catch (e) {}
+      return {
+        profile: {
+          name: 'এম. রেজাউল',
+          role: 'ব্যক্তিগত ড্যাশবোর্ড প্রোফাইল',
+          bio: 'নিয়মিত হিসাব, বাজারের তালিকা ও কাজের রুটিন সংরক্ষণের জন্য স্মার্ট অফলাইন ওয়েব অ্যাপ।'
+        },
+        expenses: [], market: [], dues: [], tasks: []
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    /* Navigation / View Switching */
+    function toggleSidebar(show) {
+      document.getElementById('sidebar').classList.toggle('open', show);
+      document.getElementById('sidebarOverlay').classList.toggle('open', show);
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.side-link').forEach(b => {
+        b.classList.toggle('active', b.dataset.view === viewName);
+      });
+
+      document.getElementById('topbarTitle').textContent = VIEW_TITLES[viewName] || 'আমার দিন';
+      if (window.innerWidth <= 920) toggleSidebar(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* Clock */
+    function updateClock() {
+      const now = new Date();
+      const hr = now.getHours();
+      let greet = 'শুভ সকাল';
+      if (hr >= 12 && hr < 16) greet = 'শুভ দুপুর';
+      else if (hr >= 16 && hr < 18) greet = 'শুভ বিকাল';
+      else if (hr >= 18 && hr < 20) greet = 'শুভ সন্ধ্যা';
+      else if (hr >= 20 || hr < 5) greet = 'শুভ রাত্রি';
+
+      document.getElementById('greetingText').textContent = `${greet}, ${state.profile.name}!`;
+      document.getElementById('liveTime').textContent = toBnNum(now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+      document.getElementById('liveDate').textContent = `${BN_DAYS[now.getDay()]}, ${formatBnDate(getTodayISO())}`;
+    }
+    setInterval(updateClock, 1000);
+
+    /* Confirm Delete Modal */
+    function openConfirmModal(title, msg, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = msg;
+      pendingConfirmAction = onConfirm;
+      document.getElementById('confirmModal').classList.add('open');
+    }
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.remove('open');
+      pendingConfirmAction = null;
+    }
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      if (pendingConfirmAction) pendingConfirmAction();
+      closeConfirmModal();
+    });
+
+    function deleteItem(key, id, label) {
+      openConfirmModal('তথ্য মুছবেন?', `আপনি কি নিশ্চিত যে এই ${label}টি ডিলিট করতে চান?`, () => {
+        state[key] = state[key].filter(x => x.id !== id);
+        saveState();
+        showToast(`${label} মুছে ফেলা হয়েছে।`);
+      });
+    }
+
+    function confirmClearSection(key, label) {
+      if (!state[key].length) return showToast('মুছে ফেলার মতো কোনো তথ্য নেই।');
+      openConfirmModal('তালিকা মুছবেন?', `আপনি কি নিশ্চিত যে ${label} সম্পূর্ণ ডিলিট করতে চান?`, () => {
+        state[key] = [];
+        saveState();
+        showToast(`${label} মুছে ফেলা হয়েছে।`);
+      });
+    }
+
+    document.getElementById('clearAllBtn').addEventListener('click', () => {
+      openConfirmModal('সব তথ্য ডিলিট করবেন?', 'খরচ, বাজার, বাকি ও কাজের সব তথ্য স্থায়ীভাবে মুছে যাবে। আপনি কি নিশ্চিত?', () => {
+        state.expenses = []; state.market = []; state.dues = []; state.tasks = [];
+        saveState();
+        showToast('সব তথ্য ডিলিট করা হয়েছে।');
+      });
+    });
+
+    /* Backup & Import */
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `amar-din-backup-${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('ব্যাকআপ ডাউনলোড হয়েছে।');
+    });
+
+    document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+    document.getElementById('importFile').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const d = JSON.parse(ev.target.result);
+          state = {
+            profile: d.profile || state.profile,
+            expenses: Array.isArray(d.expenses) ? d.expenses : [],
+            market: Array.isArray(d.market) ? d.market : [],
+            dues: Array.isArray(d.dues) ? d.dues : [],
+            tasks: Array.isArray(d.tasks) ? d.tasks : []
+          };
+          saveState();
+          showToast('ব্যাকআপ ইমপোর্ট সফল হয়েছে!');
+        } catch (err) {
+          showToast('সঠিক JSON ফাইল নির্বাচন করুন।');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    /* Profile */
+    function openProfileModal() {
+      document.getElementById('editProfileName').value = state.profile.name;
+      document.getElementById('editProfileRole').value = state.profile.role;
+      document.getElementById('editProfileBio').value = state.profile.bio;
+      document.getElementById('profileModal').classList.add('open');
+    }
+    function closeProfileModal() { document.getElementById('profileModal').classList.remove('open'); }
+    document.getElementById('saveProfileBtn').addEventListener('click', () => {
+      state.profile.name = document.getElementById('editProfileName').value.trim() || 'ব্যবহারকারী';
+      state.profile.role = document.getElementById('editProfileRole').value.trim() || 'ব্যক্তিগত প্রোফাইল';
+      state.profile.bio = document.getElementById('editProfileBio').value.trim() || '';
+      saveState();
+      closeProfileModal();
+      showToast('প্রোফাইল আপডেট হয়েছে!');
+    });
+
+    /* 1. Expenses */
+    document.getElementById('expenseForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.expenses.unshift({
+        id: Date.now(),
+        date: document.getElementById('expDate').value,
+        category: document.getElementById('expCategory').value,
+        note: document.getElementById('expNote').value.trim(),
+        amount: parseFloat(document.getElementById('expAmount').value) || 0
+      });
+      document.getElementById('expNote').value = '';
+      document.getElementById('expAmount').value = '';
+      saveState();
+      showToast('খরচ যোগ করা হয়েছে!');
+    });
+
+    document.getElementById('expFilterDate').addEventListener('change', (e) => { expFilter = e.target.value || 'all'; renderExpenses(); });
+    document.getElementById('expFilterToday').addEventListener('click', () => {
+      const t = getTodayISO();
+      expFilter = t;
+      document.getElementById('expFilterDate').value = t;
+      renderExpenses();
+    });
+    document.getElementById('expFilterAll').addEventListener('click', () => {
+      expFilter = 'all';
+      document.getElementById('expFilterDate').value = '';
+      renderExpenses();
+    });
+
+    function renderExpenses() {
+      const list = document.getElementById('expenseList');
+      const items = expFilter === 'all' ? state.expenses : state.expenses.filter(x => x.date === expFilter);
+      const total = items.reduce((s, x) => s + Number(x.amount || 0), 0);
+      document.getElementById('expFilteredTotal').textContent = `মোট: ${formatMoney(total)}`;
+
+      if (!items.length) {
+        list.innerHTML = `<div class="empty-state">কোনো খরচের তথ্য নেই। উপর থেকে নতুন খরচ যোগ করুন।</div>`;
+        return;
+      }
+      list.innerHTML = items.map(item => `
+        <div class="item-row">
+          <div class="item-left">
+            <div>
+              <div class="item-title">${item.note}</div>
+              <div class="item-meta">
+                <span class="badge badge-gray">${item.category}</span>
+                <span>📅 ${formatBnDate(item.date)} (${getBnDay(item.date)})</span>
+              </div>
+            </div>
+          </div>
+          <div class="item-right">
+            <span class="amount">${formatMoney(item.amount)}</span>
+            <button class="btn btn-danger btn-sm" onclick="deleteItem('expenses', ${item.id}, 'খরচ')">মুছুন</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* 2. Market List (Optional Price + Add/Edit Modal) */
+    document.getElementById('marketForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rawPrice = document.getElementById('mktPrice').value.trim();
+      const price = rawPrice === '' ? null : parseFloat(rawPrice);
+
+      state.market.unshift({
+        id: Date.now(),
+        name: document.getElementById('mktName').value.trim(),
+        qty: document.getElementById('mktQty').value.trim() || '১টি',
+        price: (price !== null && !isNaN(price)) ? price : null,
+        date: document.getElementById('mktDate').value,
+        bought: false
+      });
+      document.getElementById('mktName').value = '';
+      document.getElementById('mktQty').value = '';
+      document.getElementById('mktPrice').value = '';
+      saveState();
+      showToast('বাজারের তালিকায় যোগ করা হয়েছে!');
+    });
+
+    function toggleMarket(id) {
+      const item = state.market.find(x => x.id === id);
+      if (item) { item.bought = !item.bought; saveState(); }
+    }
+
+    function openPriceModal(id) {
+      const item = state.market.find(x => x.id === id);
+      if (!item) return;
+      activeMarketPriceId = id;
+      document.getElementById('priceModalDesc').textContent = `${item.name} (${item.qty}) — এর দাম লিখুন:`;
+      document.getElementById('editMarketPriceInput').value = (item.price !== null && item.price !== undefined) ? item.price : '';
+      document.getElementById('priceModal').classList.add('open');
+      setTimeout(() => document.getElementById('editMarketPriceInput').focus(), 80);
+    }
+    function closePriceModal() { document.getElementById('priceModal').classList.remove('open'); activeMarketPriceId = null; }
+
+    document.getElementById('saveMarketPriceBtn').addEventListener('click', () => {
+      const item = state.market.find(x => x.id === activeMarketPriceId);
+      if (item) {
+        const val = document.getElementById('editMarketPriceInput').value.trim();
+        item.price = val === '' ? null : (parseFloat(val) || 0);
+        saveState();
+        showToast(item.price === null ? 'দাম ফাঁকা রাখা হয়েছে।' : 'পণ্যের দাম সংরক্ষণ হয়েছে!');
+      }
+      closePriceModal();
+    });
+
+    function renderMarket() {
+      const list = document.getElementById('marketList');
+      const total = state.market.reduce((s, x) => s + (x.price !== null && x.price !== undefined ? Number(x.price) : 0), 0);
+      const bought = state.market.filter(x => x.bought).reduce((s, x) => s + (x.price !== null && x.price !== undefined ? Number(x.price) : 0), 0);
+      const remain = total - bought;
+      const noPriceCount = state.market.filter(x => x.price === null || x.price === undefined).length;
+
+      document.getElementById('mktTotalBadge').textContent = `মোট বাজেট: ${formatMoney(total)}`;
+      document.getElementById('mktBoughtBadge').textContent = `কেনা হয়েছে: ${formatMoney(bought)}`;
+      document.getElementById('mktRemainBadge').textContent = `কেনা বাকি: ${formatMoney(remain)}`;
+      document.getElementById('mktNoPriceBadge').textContent = `দাম বাকি: ${toBnNum(noPriceCount)}টি পণ্য`;
+
+      if (!state.market.length) {
+        list.innerHTML = `<div class="empty-state">বাজারের তালিকা খালি। দাম ছাড়াই পণ্য যোগ করতে পারেন!</div>`;
+        return;
+      }
+
+      list.innerHTML = state.market.map(item => {
+        const hasPrice = item.price !== null && item.price !== undefined;
+        return `
+          <div class="item-row ${item.bought ? 'completed' : ''}">
+            <div class="item-left">
+              <input type="checkbox" ${item.bought ? 'checked' : ''} onchange="toggleMarket(${item.id})" />
+              <div>
+                <div class="item-title">${item.name} (${item.qty})</div>
+                <div class="item-meta">
+                  <span>📅 ${formatBnDate(item.date)} (${getBnDay(item.date)})</span>
+                  <span class="badge ${item.bought ? 'badge-green' : 'badge-blue'}">${item.bought ? 'কেনা হয়েছে' : 'কেনা বাকি'}</span>
+                  ${!hasPrice ? `<span class="badge badge-amber">দাম যোগ করা হয়নি</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="item-right">
+              ${hasPrice ? `<span class="amount amount-teal">${formatMoney(item.price)}</span>` : ''}
+              <button class="btn ${hasPrice ? 'btn-outline' : 'btn-warning'} btn-sm" onclick="openPriceModal(${item.id})">
+                ${hasPrice ? '✏️ দাম এডিট' : '➕ দাম যোগ'}
+              </button>
+              <button class="btn btn-danger btn-sm" onclick="deleteItem('market', ${item.id}, 'পণ্য')">মুছুন</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* 3. Due & Receivable ("আমি কার কাছে পাব") */
+    document.getElementById('dueForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.dues.unshift({
+        id: Date.now(),
+        person: document.getElementById('duePerson').value.trim(),
+        type: document.getElementById('dueType').value,
+        amount: parseFloat(document.getElementById('dueAmount').value) || 0,
+        date: document.getElementById('dueDate').value,
+        note: document.getElementById('dueNote').value.trim(),
+        paid: false,
+        paidDate: ''
+      });
+      document.getElementById('duePerson').value = '';
+      document.getElementById('dueAmount').value = '';
+      document.getElementById('dueNote').value = '';
+      saveState();
+      showToast('হিসাব যুক্ত করা হয়েছে!');
+    });
+
+    function setDueFilter(f) { dueFilter = f; renderDues(); }
+
+    function openPayDueModal(id) {
+      const item = state.dues.find(x => x.id === id);
+      if (!item) return;
+      activePayDueId = id;
+      document.getElementById('payDueDesc').textContent = `${item.person} — ${formatMoney(item.amount)} জমার তারিখ নির্বাচন করুন:`;
+      document.getElementById('payDueDate').value = getTodayISO();
+      document.getElementById('payDueModal').classList.add('open');
+    }
+    function closePayDueModal() { document.getElementById('payDueModal').classList.remove('open'); activePayDueId = null; }
+
+    document.getElementById('savePayDueBtn').addEventListener('click', () => {
+      const item = state.dues.find(x => x.id === activePayDueId);
+      if (item) {
+        item.paid = true;
+        item.paidDate = document.getElementById('payDueDate').value || getTodayISO();
+        saveState();
+        showToast('জমার তারিখ ও বার সংরক্ষণ হয়েছে!');
+      }
+      closePayDueModal();
+    });
+
+    function renderDues() {
+      const list = document.getElementById('dueList');
+      let items = state.dues;
+      if (dueFilter === 'pabo') items = items.filter(x => !x.paid && x.type === 'given');
+      if (dueFilter === 'dibo') items = items.filter(x => !x.paid && x.type === 'taken');
+      if (dueFilter === 'paid') items = items.filter(x => x.paid);
+
+      document.getElementById('dueFilteredInfo').textContent = `মোট এন্ট্রি: ${toBnNum(items.length)}`;
+
+      if (!items.length) {
+        list.innerHTML = `<div class="empty-state">কোনো বাকি বা পাওনার তথ্য পাওয়া যায়নি।</div>`;
+        return;
+      }
+
+      list.innerHTML = items.map(item => `
+        <div class="item-row ${item.paid ? 'completed' : ''}">
+          <div class="item-left">
+            <div>
+              <div class="item-title">${item.person}</div>
+              <div class="item-meta">
+                <span class="badge ${item.type === 'given' ? 'badge-green' : 'badge-red'}">${item.type === 'given' ? '🤝 আমি পাবো' : 'আমি দিবো'}</span>
+                <span>📅 তারিখ: ${formatBnDate(item.date)} (${getBnDay(item.date)})</span>
+                ${item.paid ? `<span class="badge badge-blue">✅ জমা: ${formatBnDate(item.paidDate)} (${getBnDay(item.paidDate)})</span>` : `<span class="badge badge-amber">অপরিশোধিত</span>`}
+                ${item.note ? `<span>📝 ${item.note}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="item-right">
+            <span class="amount ${item.type === 'given' ? 'amount-green' : 'amount-amber'}">${formatMoney(item.amount)}</span>
+            ${!item.paid ? `<button class="btn btn-success btn-sm" onclick="openPayDueModal(${item.id})">জমা দিন</button>` : ''}
+            <button class="btn btn-danger btn-sm" onclick="deleteItem('dues', ${item.id}, 'হিসাব')">মুছুন</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* 4. Tasks */
+    document.getElementById('taskForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.tasks.push({
+        id: Date.now(),
+        title: document.getElementById('taskTitle').value.trim(),
+        date: document.getElementById('taskDate').value,
+        time: document.getElementById('taskTime').value,
+        priority: document.getElementById('taskPriority').value,
+        done: false
+      });
+      document.getElementById('taskTitle').value = '';
+      saveState();
+      showToast('নতুন কাজ যুক্ত করা হয়েছে!');
+    });
+
+    function toggleTask(id) {
+      const item = state.tasks.find(x => x.id === id);
+      if (item) { item.done = !item.done; saveState(); }
+    }
+
+    function renderTasks() {
+      const list = document.getElementById('taskList');
+      const sorted = [...state.tasks].sort((a, b) => (a.date + ' ' + a.time).localeCompare(b.date + ' ' + b.time));
+      const done = state.tasks.filter(x => x.done).length;
+      const pct = state.tasks.length ? Math.round((done / state.tasks.length) * 100) : 0;
+      document.getElementById('taskProgressBar').style.width = `${pct}%`;
+
+      if (!sorted.length) {
+        list.innerHTML = `<div class="empty-state">কোনো কাজ যুক্ত করা নেই। উপর থেকে তারিখ ও সময়সহ কাজ যোগ করুন।</div>`;
+        return;
+      }
+
+      list.innerHTML = sorted.map(item => {
+        const pBadge = item.priority === 'জরুরি' ? 'badge-red' : item.priority === 'সাধারণ' ? 'badge-amber' : 'badge-green';
+        return `
+          <div class="item-row ${item.done ? 'completed' : ''}">
+            <div class="item-left">
+              <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleTask(${item.id})" />
+              <div>
+                <div class="item-title">${item.title}</div>
+                <div class="item-meta">
+                  <span class="badge ${pBadge}">${item.priority}</span>
+                  <span>📅 ${formatBnDate(item.date)} (${getBnDay(item.date)})</span>
+                  <span>⏰ ${formatBnTime(item.time)}</span>
+                </div>
+              </div>
+            </div>
+            <div class="item-right">
+              <button class="btn btn-danger btn-sm" onclick="deleteItem('tasks', ${item.id}, 'কাজ')">মুছুন</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* Summary & Home Previews */
+    function renderSummary() {
+      const today = getTodayISO();
+      const todayExp = state.expenses.filter(x => x.date === today).reduce((s, x) => s + Number(x.amount || 0), 0);
+      const totalExp = state.expenses.reduce((s, x) => s + Number(x.amount || 0), 0);
+      document.getElementById('statTodayExpense').textContent = formatMoney(todayExp);
+      document.getElementById('statTotalExpense').textContent = `মোট খরচ: ${formatMoney(totalExp)}`;
+
+      const mktTotal = state.market.reduce((s, x) => s + (x.price !== null && x.price !== undefined ? Number(x.price) : 0), 0);
+      const mktBought = state.market.filter(x => x.bought).reduce((s, x) => s + (x.price !== null && x.price !== undefined ? Number(x.price) : 0), 0);
+      const noPrice = state.market.filter(x => x.price === null || x.price === undefined).length;
+      document.getElementById('statMarketTotal').textContent = formatMoney(mktTotal);
+      document.getElementById('statMarketSub').textContent = `কেনা: ${formatMoney(mktBought)} | দাম বাকি: ${toBnNum(noPrice)}টি`;
+
+      const paboItems = state.dues.filter(x => !x.paid && x.type === 'given');
+      const diboItems = state.dues.filter(x => !x.paid && x.type === 'taken');
+      const paboSum = paboItems.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const diboSum = diboItems.reduce((s, x) => s + Number(x.amount || 0), 0);
+      document.getElementById('statPaboTotal').textContent = formatMoney(paboSum);
+      document.getElementById('statPaboSub').textContent = `${toBnNum(paboItems.length)} জন | আমি দিবো: ${formatMoney(diboSum)}`;
+
+      const done = state.tasks.filter(x => x.done).length;
+      const total = state.tasks.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('statTaskDone').textContent = `${toBnNum(done)} / ${toBnNum(total)}`;
+      document.getElementById('statTaskPercent').textContent = `${toBnNum(pct)}% সম্পন্ন হয়েছে`;
+
+      /* Home Pabo Preview */
+      const homePabo = document.getElementById('homePaboList');
+      if (!paboItems.length) {
+        homePabo.innerHTML = `<div class="empty-state">কারও কাছে পাওনা নেই।</div>`;
+      } else {
+        homePabo.innerHTML = paboItems.slice(0, 4).map(x => `
+          <div class="item-row">
+            <div>
+              <div class="item-title">${x.person}</div>
+              <div class="item-meta">📅 ${formatBnDate(x.date)} (${getBnDay(x.date)})</div>
+            </div>
+            <span class="amount amount-green">${formatMoney(x.amount)}</span>
+          </div>
+        `).join('');
+      }
+
+      /* Home Tasks Preview */
+      const homeTask = document.getElementById('homeTaskList');
+      const pendingTasks = [...state.tasks].filter(x => !x.done).sort((a, b) => (a.date + ' ' + a.time).localeCompare(b.date + ' ' + b.time));
+      if (!pendingTasks.length) {
+        homeTask.innerHTML = `<div class="empty-state">কোনো বাকি কাজ নেই।</div>`;
+      } else {
+        homeTask.innerHTML = pendingTasks.slice(0, 4).map(x => `
+          <div class="item-row">
+            <div>
+              <div class="item-title">${x.title}</div>
+              <div class="item-meta">📅 ${formatBnDate(x.date)} • ⏰ ${formatBnTime(x.time)}</div>
+            </div>
+            <span class="badge badge-blue">${x.priority}</span>
+          </div>
+        `).join('');
+      }
+
+      /* Profile Render */
+      document.getElementById('profileName').textContent = state.profile.name;
+      document.getElementById('profileRole').textContent = state.profile.role;
+      document.getElementById('profileBio').textContent = state.profile.bio;
+      document.getElementById('profileAvatar').textContent = state.profile.name.trim().slice(0, 2) || 'আ';
+    }
+
+    function renderAll() {
+      updateClock();
+      renderSummary();
+      renderExpenses();
+      renderMarket();
+      renderDues();
+      renderTasks();
+    }
+
+    /* Init Defaults */
+    const today = getTodayISO();
+    document.getElementById('expDate').value = today;
+    document.getElementById('mktDate').value = today;
+    document.getElementById('dueDate').value = today;
+    document.getElementById('taskDate').value = today;
+    document.getElementById('taskTime').value = '09:00';
+
+    renderAll();
+  </script>
+</body>
+</html>
